@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק לסתות ומנופים - למידה אינטראקטיבית</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .game-stage {
+            display: none;
+        }
+
+        .game-stage.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* שלב 1 - משחק התאמה */
+        .matching-game {
+            display: grid;
+            gap: 20px;
+        }
+
+        .animal-card {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .animal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .animal-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .animal-card.correct {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            animation: bounce 0.6s;
+        }
+
+        .animal-card.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            animation: shake 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .animal-icon {
+            font-size: 3em;
+        }
+
+        .animal-info {
+            flex: 1;
+        }
+
+        .animal-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .animal-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* שלב 2 - משחק המנוף */
+        .lever-game {
+            text-align: center;
+        }
+
+        .lever-container {
+            background: #f0f0f0;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .lever-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .lever-controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .slider-container {
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .result-display {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #ffc107;
+            font-size: 1.2em;
+        }
+
+        /* שלב 3 - חידון */
+        .quiz-question {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .quiz-answers {
+            display: grid;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            text-align: right;
+        }
+
+        .answer-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(-5px);
+        }
+
+        .answer-btn.correct {
+            background: #56ab2f;
+            border-color: #56ab2f;
+            color: white;
+        }
+
+        .answer-btn.wrong {
+            background: #eb3349;
+            border-color: #eb3349;
+            color: white;
+        }
+
+        /* כפתורים */
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        /* מסך סיום */
+        .final-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-score {
+            font-size: 4em;
+            color: #667eea;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .medal {
+            font-size: 5em;
+            margin: 20px 0;
+        }
+
+        .feedback {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #666;
+        }
+
+        /* הסבר */
+        .explanation {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-right: 5px solid #667eea;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .explanation h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #56ab2f 0%, #a8e063 100%);
+            height: 100%;
+            transition: width 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-board">
+            <div>🎯 ניקוד: <span id="score">0</span></div>
+            <div>⭐ שלב: <span id="stage">1</span>/3</div>
+        </div>
+
+        <h1>🦷 לסתות ומנופים 🔧</h1>
+        <p class="subtitle">משחק למידה אינטראקטיבי - כיתה ז'</p>
+
+        <!-- שלב 1: משחק התאמה -->
+        <div id="stage1" class="game-stage active">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">
+                שלב 1: התאמת בעלי חיים לסוג הלסת
+            </h2>
+            <p style="text-align: center; margin-bottom: 30px;">
+                בחר את בעלי החיים שיש להם <strong>לסת טורפים</strong> (לסת קצרה עם תנועת חיתוך)
+            </p>
+            
+            <div class="matching-game" id="matchingGame"></div>
+            
+            <div class="explanation" id="stage1Explanation">
+                <h3>💡 הסבר:</h3>
+                <p><strong>טורפים:</strong> לסת קצרה, מפרק הלסת באותו מישור כמו השיניים, תנועת חיתוך חזקה (כמו מספריים)</p>
+                <p><strong>צמחוניים:</strong> לסת ארוכה, מפרק מעל מישור השיניים, תנועה מעגלית לצדדים ללעיסה</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="checkStage1" disabled>בדוק תשובות</button>
+            </div>
+        </div>
+
+        <!-- שלב 2: משחק המנוף -->
+        <div id="stage2" class="game-stage">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">
+                שלב 2: התנסות בחוק המנוף
+            </h2>
+            <p style="text-align: center; margin-bottom: 20px;">
+                שנה את מיקום המזון בלסת וראה איך זה משפיע על כוח הנשיכה
+            </p>
+
+            <div class="lever-container">
+                <svg class="lever-svg" viewBox="0 0 600 250" id="leverSvg">
+                    <!-- נקודת משען -->
+                    <polygon points="50,200 70,230 30,230" fill="#FFC107" stroke="#FF9800" stroke-width="2"/>
+                    <text x="50" y="245" text-anchor="middle" fill="#666" font-size="12">נקודת משען</text>
+                    
+                    <!-- מוט הלסת -->
+                    <line id="leverBar" x1="50" y1="200" x2="550" y2="200" stroke="#667eea" stroke-width="8" stroke-linecap="round"/>
+                    
+                    <!-- כוח (שריר) -->
+                    <circle id="forcePoint" cx="150" cy="200" r="15" fill="#e74c3c"/>
+                    <text x="150" y="175" text-anchor="middle" fill="#e74c3c" font-weight="bold">כוח</text>
+                    
+                    <!-- מזון -->
+                    <circle id="foodPoint" cx="300" cy="200" r="20" fill="#f39c12"/>
+                    <text id="foodLabel" x="300" y="240" text-anchor="middle" fill="#666" font-weight="bold">🥩 מזון</text>
+                    
+                    <!-- חצים -->
+                    <line x1="150" y1="150" x2="150" y2="180" stroke="#e74c3c" stroke-width="3" marker-end="url(#arrowRed)"/>
+                </svg>
+            </div>
+
+            <div class="lever-controls">
+                <div class="slider-container">
+                    <label for="foodPosition">📍 מיקום המזון בלסת:</label>
+                    <input type="range" id="foodPosition" class="slider" min="100" max="500" value="300" step="10">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9em; color: #666; margin-top: 5px;">
+                        <span>קרוב למשען</span>
+                        <span>רחוק מהמשען</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-display" id="leverResult">
+                <strong>⚡ עוצמת הנשיכה:</strong> <span id="biteForce">בינונית</span>
+                <div style="margin-top: 10px; font-size: 0.95em;">
+                    <span id="leverExplanation">הזז את המזון כדי לראות את ההשפעה!</span>
+                </div>
+            </div>
+
+            <div class="explanation show">
+                <h3>🔬 חוק המנוף במנוף מסדר שלישי:</h3>
+                <p>ככל שהמזון <strong>קרוב יותר לנקודת המשען</strong> (השיניים הקדמיות), כך עוצמת הנשיכה <strong>חזקה יותר</strong>!</p>
+                <p>זו הסיבה שקל יותר לפצח אגוזים עם השיניים האחוריות מאשר עם השיניים הקדמיות.</p>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn" id="nextToQuiz">המשך לחידון →</button>
+            </div>
+        </div>
+
+        <!-- שלב 3: חידון -->
+        <div id="stage3" class="game-stage">
+            <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">
+                שלב 3: חידון ידע
+            </h2>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="quizProgress" style="width: 0%"></div>
+            </div>
+
+            <div id="quizContainer"></div>
+        </div>
+
+        <!-- מסך סיום -->
+        <div id="finalStage" class="game-stage">
+            <div class="final-screen">
+                <h2>🎉 כל הכבוד! סיימת את המשחק! 🎉</h2>
+                <div class="medal" id="medalIcon">🏆</div>
+                <div class="final-score" id="finalScore">0</div>
+                <div class="feedback" id="finalFeedback"></div>
+                
+                <div class="explanation show">
+                    <h3>📚 סיכום מה למדנו:</h3>
+                    <ul style="text-align: right; line-height: 1.8;">
+                        <li>יונקים הם היחידים שלועסים - שאר החולייתנים רק קורעים או מועכים</li>
+                        <li>לסתות של טורפים וצמחוניים שונות בצורתן ובתנועתן</li>
+                        <li>הלסת פועלת כמנוף מסדר שלישי</li>
+                        <li>מיקום המזון בלסת משפיע על עוצמת הנשיכה</li>
+                        <li>השיניים האחוריות נושכות בכוח רב יותר מהקדמיות</li>
+                    </ul>
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn" onclick="location.reload()">🔄 שחק שוב</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let currentStage = 1;
+        let selectedAnimals = new Set();
+        let currentQuizQuestion = 0;
+
+        // נתוני בעלי חיים
+        const animals = [
+            { name: 'אריה', icon: '🦁', type: 'predator', desc: 'טורף גדול עם לסת חזקה' },
+            { name: 'זאב', icon: '🐺', type: 'predator', desc: 'טורף עם שיניים חדות' },
+            { name: 'כלב', icon: '🐕', type: 'predator', desc: 'צאצא של זאבים' },
+            { name: 'סוס', icon: '🐴', type: 'herbivore', desc: 'צמחוני שלועס עשב' },
+            { name: 'פרה', icon: '🐄', type: 'herbivore', desc: 'מלכך - לועסת מזון פעמיים' },
+            { name: 'ארנב', icon: '🐰', type: 'herbivore', desc: 'צמחוני קטן' }
+        ];
+
+        // שאלות חידון
+        const quizQuestions = [
+            {
+                question: 'איזו מחלקה של חולייתנים היחידה שמבצעת לעיסה?',
+                answers: ['יונקים', 'זוחלים', 'דו-חיים', 'דגים'],
+                correct: 0,
+                explanation: 'יונקים הם המחלקה היחידה שמבצעת לעיסה אמיתית. שאר המחלקות תופסות, קורעות או מועכות את המזון.'
+            },
+            {
+                question: 'מה מאפיין את הלסת של טורפים?',
+                answers: ['לסת ארוכה ותנועה מעגלית', 'לסת קצרה ותנועת חיתוך', 'לסת ללא שיניים', 'לסת גמישה מאוד'],
+                correct: 1,
+                explanation: 'לטורפים יש לסת קצרה עם תנועה למעלה ולמטה (כמו מספריים) לחיתוך בשר.'
+            },
+            {
+                question: 'מהו הסדר של המנוף בלסת?',
+                answers: ['סדר ראשון', 'סדר שני', 'סדר שלישי', 'סדר רביעי'],
+                correct: 2,
+                explanation: 'הלסת פועלת כמנוף מסדר שלישי - הכוח (השריר) נמצא בין נקודת המשען והמשא (המזון).'
+            },
+            {
+                question: 'איפה הנשיכה חזקה יותר?',
+                answers: ['בשיניים הקדמיות', 'באמצע הפה', 'בשיניים האחוריות', 'זהה בכל מקום'],
+                correct: 2,
+                explanation: 'הנשיכה חזקה יותר בשיניים האחוריות כי הן קרובות יותר לנקודת המשען ולשריר.'
+            },
+            {
+                question: 'מה מיוחד בלסת של צמחוניים?',
+                answers: ['אין להם שיניים', 'מפרק הלסת מעל מישור השיניים', 'לסת קצרה מאוד', 'אין להם מפרק'],
+                correct: 1,
+                explanation: 'אצל צמחוניים מפרק הלסת נמצא מעל מישור השיניים, מה שמאפשר תנועה מעגלית ללעיסה.'
+            }
+        ];
+
+        // אתחול המשחק
+        function init() {
+            renderMatchingGame();
+            setupLeverGame();
+            updateScore();
+        }
+
+        // עדכון ניקוד
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('stage').textContent = currentStage;
+        }
+
+        // שלב 1: משחק התאמה
+        function renderMatchingGame() {
+            const container = document.getElementById('matchingGame');
+            container.innerHTML = '';
+
+            animals.forEach((animal, index) => {
+                const card = document.createElement('div');
+                card.className = 'animal-card';
+                card.innerHTML = `
+                    <div class="animal-icon">${animal.icon}</div>
+                    <div class="animal-info">
+                        <div class="animal-name">${animal.name}</div>
+                        <div class="animal-desc">${animal.desc}</div>
+                    </div>
+                `;
+                card.onclick = () => toggleAnimal(card, animal, index);
+                container.appendChild(card);
+            });
+        }
+
+        function toggleAnimal(card, animal, index) {
+            if (card.classList.contains('correct') || card.classList.contains('wrong')) {
+                return;
+            }
+
+            if (selectedAnimals.has(index)) {
+                selectedAnimals.delete(index);
+                card.classList.remove('selected');
+            } else {
+                selectedAnimals.add(index);
+                card.classList.add('selected');
+            }
+
+            document.getElementById('checkStage1').disabled = selectedAnimals.size === 0;
+        }
+
+        document.getElementById('checkStage1').onclick = function() {
+            let correct = 0;
+            const cards = document.querySelectorAll('.animal-card');
+            
+            selectedAnimals.forEach(index => {
+                const animal = animals[index];
+                const card = cards[index];
+                
+                if (animal.type === 'predator') {
+                    card.classList.add('correct');
+                    card.classList.remove('selected');
+                    correct++;
+                } else {
+                    card.classList.add('wrong');
+                    card.classList.remove('selected');
+                }
+            });
+
+            // בדיקה שלא בחרו צמחוניים
+            animals.forEach((animal, index) => {
+                if (!selectedAnimals.has(index) && animal.type === 'predator') {
+                    cards[index].classList.add('wrong');
+                }
+            });
+
+            score += correct * 10;
+            updateScore();
+
+            document.getElementById('stage1Explanation').classList.add('show');
+            
+            this.textContent = 'המשך לשלב הבא →';
+            this.onclick = () => {
+                currentStage = 2;
+                document.getElementById('stage1').classList.remove('active');
+                document.getElementById('stage2').classList.add('active');
+                updateScore();
+            };
+        };
+
+        // שלב 2: משחק המנוף
+        function setupLeverGame() {
+            const slider = document.getElementById('foodPosition');
+            const foodPoint = document.getElementById('foodPoint');
+            const foodLabel = document.getElementById('foodLabel');
+            const biteForce = document.getElementById('biteForce');
+            const leverExplanation = document.getElementById('leverExplanation');
+
+            slider.oninput = function() {
+                const position = parseInt(this.value);
+                foodPoint.setAttribute('cx', position);
+                foodLabel.setAttribute('x', position);
+
+                // חישוב עוצמת נשיכה (הפוך - ככל שרחוק יותר מהמשען, חלש יותר)
+                const forcePercent = 100 - ((position - 100) / 400 * 100);
+                
+                let forceText, forceColor, explanation;
+                
+                if (forcePercent > 70) {
+                    forceText = '💪 חזקה מאוד!';
+                    forceColor = '#27ae60';
+                    explanation = 'המזון קרוב מאוד לנקודת המשען - הנשיכה חזקה מאוד! כך פועלות השיניים האחוריות.';
+                    score += 1;
+                } else if (forcePercent > 40) {
+                    forceText = '👍 בינונית';
+                    forceColor = '#f39c12';
+                    explanation = 'המזון במרחק בינוני מנקודת המשען - הנשיכה בעוצמה בינונית.';
+                } else {
+                    forceText = '😓 חלשה';
+                    forceColor = '#e74c3c';
+                    explanation = 'המזון רחוק מנקודת המשען - הנשיכה חלשה. כך פועלות השיניים הקדמיות.';
+                }
+
+                biteForce.textContent = forceText;
+                biteForce.style.color = forceColor;
+                leverExplanation.textContent = explanation;
+                updateScore();
+            };
+        }
+
+        document.getElementById('nextToQuiz').onclick = function() {
+            currentStage = 3;
+            document.getElementById('stage2').classList.remove('active');
+            document.getElementById('stage3').classList.add('active');
+            updateScore();
+            showQuizQuestion();
+        };
+
+        // שלב 3: חידון
+        function showQuizQuestion() {
+            if (currentQuizQuestion >= quizQuestions.length) {
+                showFinalStage();
+                return;
+            }
+
+            const question = quizQuestions[currentQuizQuestion];
+            const container = document.getElementById('quizContainer');
+            const progress = ((currentQuizQuestion) / quizQuestions.length) * 100;
+            document.getElementById('quizProgress').style.width = progress + '%';
+
+            container.innerHTML = `
+                <div class="quiz-question">
+                    שאלה ${currentQuizQuestion + 1} מתוך ${quizQuestions.length}:<br>
+                    ${question.question}
+                </div>
+                <div class="quiz-answers" id="quizAnswers"></div>
+                <div class="explanation" id="quizExplanation">
+                    <h3>💡 הסבר:</h3>
+                    <p>${question.explanation}</p>
+                </div>
+            `;
+
+            const answersContainer = document.getElementById('quizAnswers');
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(index, question.correct, btn);
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct, btn) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(b => b.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                score += 20;
+                updateScore();
+            } else {
+                btn.classList.add('wrong');
+                buttons[correct].classList.add('correct');
+            }
+
+            document.getElementById('quizExplanation').classList.add('show');
+
+            setTimeout(() => {
+                currentQuizQuestion++;
+                showQuizQuestion();
+            }, 3000);
+        }
+
+        // מסך סיום
+        function showFinalStage() {
+            document.getElementById('stage3').classList.remove('active');
+            document.getElementById('finalStage').classList.add('active');
+            document.getElementById('finalScore').textContent = score + ' נקודות';
+
+            let medal, feedback;
+            if (score >= 150) {
+                medal = '🥇';
+                feedback = 'מעולה! אתה מומחה ללסתות ומנופים!';
+            } else if (score >= 100) {
+                medal = '🥈';
+                feedback = 'יפה מאוד! הבנת את העיקרון!';
+            } else if (score >= 50) {
+                medal = '🥉';
+                feedback = 'לא רע! כדאי לחזור על החומר.';
+            } else {
+                medal = '⭐';
+                feedback = 'תתאמן עוד קצת ותשתפר!';
+            }
+
+            document.getElementById('medalIcon').textContent = medal;
+            document.getElementById('finalFeedback').textContent = feedback;
+        }
+
+        // הפעלה
+        init();
+    </script>
+</body>
+</html>
